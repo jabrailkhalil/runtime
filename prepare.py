@@ -24,5 +24,5 @@ namespace System.Numerics.Tensors.Tests;
 internal static class Helpers {
 """ + lengths + """
 }
-internal class Regressions<T> where T : unmanaged, IFloatingPointIeee754<T> {
+public class Regressions<T> where T : unmanaged, IFloatingPointIeee754<T> {
 """ + region + "}\n")
