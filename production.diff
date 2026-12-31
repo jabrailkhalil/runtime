@@ -1,0 +1,79 @@
+diff --git a/src/libraries/System.Numerics.Tensors/src/System/Numerics/Tensors/netcore/Common/TensorPrimitives.IAggregationOperator.cs b/src/libraries/System.Numerics.Tensors/src/System/Numerics/Tensors/netcore/Common/TensorPrimitives.IAggregationOperator.cs
+index b529bc2f49368bd7b44f37f4889f0af7c6a2d7cd..ebc70ef851e736ba051cabb4274aabe603c09fa9 100644
+--- a/src/libraries/System.Numerics.Tensors/src/System/Numerics/Tensors/netcore/Common/TensorPrimitives.IAggregationOperator.cs
++++ b/src/libraries/System.Numerics.Tensors/src/System/Numerics/Tensors/netcore/Common/TensorPrimitives.IAggregationOperator.cs
+@@ -21,0 +22,9 @@ namespace System.Numerics.Tensors
++            /// <summary>
++            /// Whether the operator propagates NaN inputs to its output, as the IEEE 754:2019
++            /// <c>minimum</c>/<c>maximum</c> (and magnitude) functions do. Operators implementing the
++            /// <c>minimumNumber</c>/<c>maximumNumber</c> family return <see langword="false"/>, so the
++            /// reduction does not early-exit on a NaN and the lane-wise operator gets to ignore it
++            /// when a numeric operand is available.
++            /// </summary>
++            static virtual bool PropagatesNaNs => true;
++
+diff --git a/src/libraries/System.Numerics.Tensors/src/System/Numerics/Tensors/netcore/TensorPrimitives.Max.cs b/src/libraries/System.Numerics.Tensors/src/System/Numerics/Tensors/netcore/TensorPrimitives.Max.cs
+index d7f5e4d34b2228eb95a2d6c12c9c60a066209fbb..6c5836a83a49a04e540d031d62c27609e63af8bb 100644
+--- a/src/libraries/System.Numerics.Tensors/src/System/Numerics/Tensors/netcore/TensorPrimitives.Max.cs
++++ b/src/libraries/System.Numerics.Tensors/src/System/Numerics/Tensors/netcore/TensorPrimitives.Max.cs
+@@ -153 +153 @@ namespace System.Numerics.Tensors
+-                    if (typeof(T) == typeof(float) || typeof(T) == typeof(double))
++                    if (TMinMaxOperator.PropagatesNaNs && (typeof(T) == typeof(float) || typeof(T) == typeof(double)))
+@@ -172 +172 @@ namespace System.Numerics.Tensors
+-                        if (typeof(T) == typeof(float) || typeof(T) == typeof(double))
++                        if (TMinMaxOperator.PropagatesNaNs && (typeof(T) == typeof(float) || typeof(T) == typeof(double)))
+@@ -191 +191 @@ namespace System.Numerics.Tensors
+-                        if (typeof(T) == typeof(float) || typeof(T) == typeof(double))
++                        if (TMinMaxOperator.PropagatesNaNs && (typeof(T) == typeof(float) || typeof(T) == typeof(double)))
+@@ -222 +222 @@ namespace System.Numerics.Tensors
+-                    if (typeof(T) == typeof(float) || typeof(T) == typeof(double))
++                    if (TMinMaxOperator.PropagatesNaNs && (typeof(T) == typeof(float) || typeof(T) == typeof(double)))
+@@ -241 +241 @@ namespace System.Numerics.Tensors
+-                        if (typeof(T) == typeof(float) || typeof(T) == typeof(double))
++                        if (TMinMaxOperator.PropagatesNaNs && (typeof(T) == typeof(float) || typeof(T) == typeof(double)))
+@@ -261 +261 @@ namespace System.Numerics.Tensors
+-                        if (typeof(T) == typeof(float) || typeof(T) == typeof(double))
++                        if (TMinMaxOperator.PropagatesNaNs && (typeof(T) == typeof(float) || typeof(T) == typeof(double)))
+@@ -292 +292 @@ namespace System.Numerics.Tensors
+-                    if (typeof(T) == typeof(float) || typeof(T) == typeof(double))
++                    if (TMinMaxOperator.PropagatesNaNs && (typeof(T) == typeof(float) || typeof(T) == typeof(double)))
+@@ -311 +311 @@ namespace System.Numerics.Tensors
+-                        if (typeof(T) == typeof(float) || typeof(T) == typeof(double))
++                        if (TMinMaxOperator.PropagatesNaNs && (typeof(T) == typeof(float) || typeof(T) == typeof(double)))
+@@ -330 +330 @@ namespace System.Numerics.Tensors
+-                        if (typeof(T) == typeof(float) || typeof(T) == typeof(double))
++                        if (TMinMaxOperator.PropagatesNaNs && (typeof(T) == typeof(float) || typeof(T) == typeof(double)))
+@@ -350 +350 @@ namespace System.Numerics.Tensors
+-            if (T.IsNaN(curResult))
++            if (TMinMaxOperator.PropagatesNaNs && T.IsNaN(curResult))
+@@ -358 +358 @@ namespace System.Numerics.Tensors
+-                if (T.IsNaN(current))
++                if (TMinMaxOperator.PropagatesNaNs && T.IsNaN(current))
+diff --git a/src/libraries/System.Numerics.Tensors/src/System/Numerics/Tensors/netcore/TensorPrimitives.MaxMagnitudeNumber.cs b/src/libraries/System.Numerics.Tensors/src/System/Numerics/Tensors/netcore/TensorPrimitives.MaxMagnitudeNumber.cs
+index 070c56c1c60630667ac919fb43f5131b33df7e85..817d2cea36a8d79410cabf5018c78ccf4f65b2c0 100644
+--- a/src/libraries/System.Numerics.Tensors/src/System/Numerics/Tensors/netcore/TensorPrimitives.MaxMagnitudeNumber.cs
++++ b/src/libraries/System.Numerics.Tensors/src/System/Numerics/Tensors/netcore/TensorPrimitives.MaxMagnitudeNumber.cs
+@@ -107,0 +108,2 @@ namespace System.Numerics.Tensors
++            public static bool PropagatesNaNs => false;
++
+diff --git a/src/libraries/System.Numerics.Tensors/src/System/Numerics/Tensors/netcore/TensorPrimitives.MaxNumber.cs b/src/libraries/System.Numerics.Tensors/src/System/Numerics/Tensors/netcore/TensorPrimitives.MaxNumber.cs
+index 53e82a1975f51a9c37a5f7fc558fd66a2d4a0bf4..b24b313e744b419cca8b7641cbd77ed1eedc7903 100644
+--- a/src/libraries/System.Numerics.Tensors/src/System/Numerics/Tensors/netcore/TensorPrimitives.MaxNumber.cs
++++ b/src/libraries/System.Numerics.Tensors/src/System/Numerics/Tensors/netcore/TensorPrimitives.MaxNumber.cs
+@@ -101,0 +102,2 @@ namespace System.Numerics.Tensors
++            public static bool PropagatesNaNs => false;
++
+diff --git a/src/libraries/System.Numerics.Tensors/src/System/Numerics/Tensors/netcore/TensorPrimitives.MinMagnitudeNumber.cs b/src/libraries/System.Numerics.Tensors/src/System/Numerics/Tensors/netcore/TensorPrimitives.MinMagnitudeNumber.cs
+index 86ed39d37aa08b9594e3aa80fd347e9d1d7d3106..3e0f3712f22f255bf4782383917d6d8e713eab04 100644
+--- a/src/libraries/System.Numerics.Tensors/src/System/Numerics/Tensors/netcore/TensorPrimitives.MinMagnitudeNumber.cs
++++ b/src/libraries/System.Numerics.Tensors/src/System/Numerics/Tensors/netcore/TensorPrimitives.MinMagnitudeNumber.cs
+@@ -107,0 +108,2 @@ namespace System.Numerics.Tensors
++            public static bool PropagatesNaNs => false;
++
+diff --git a/src/libraries/System.Numerics.Tensors/src/System/Numerics/Tensors/netcore/TensorPrimitives.MinNumber.cs b/src/libraries/System.Numerics.Tensors/src/System/Numerics/Tensors/netcore/TensorPrimitives.MinNumber.cs
+index 3afa7b80888e7cde3d07a075afd710484d7f993f..b94c6af8a224c0005f3d81d296368a4b75a73e09 100644
+--- a/src/libraries/System.Numerics.Tensors/src/System/Numerics/Tensors/netcore/TensorPrimitives.MinNumber.cs
++++ b/src/libraries/System.Numerics.Tensors/src/System/Numerics/Tensors/netcore/TensorPrimitives.MinNumber.cs
+@@ -101,0 +102,2 @@ namespace System.Numerics.Tensors
++            public static bool PropagatesNaNs => false;
++

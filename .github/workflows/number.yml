@@ -1,0 +1,45 @@
+name: TensorPrimitives Number reductions
+on:
+  push:
+    branches: ['verify/tensors-133628-afd8f940']
+permissions:
+  contents: read
+jobs:
+  compare:
+    if: github.repository == 'jabrailkhalil/runtime'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          path: probe
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: dotnet/runtime
+          ref: afd8f94030f9c9f89dea9db6b4f32f6c1b7280f8
+          path: runtime
+          sparse-checkout: src/libraries/System.Numerics.Tensors
+          persist-credentials: false
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+        with:
+          dotnet-version: 10.0.x
+      - name: Run the regression against unmodified production sources
+        working-directory: probe
+        run: |
+          git -C ../runtime apply --unidiff-zero --index ../probe/tests.diff
+          python3 prepare.py
+          dotnet --version
+          dotnet build -c Release --nologo
+          dotnet bin/Release/net10.0/Probe.dll baseline
+      - name: Verify the full Git tree and run the same tests on the resolution
+        working-directory: probe
+        run: |
+          git -C ../runtime apply --unidiff-zero --index ../probe/production.diff
+          git -C ../runtime diff --cached --check
+          actual=$(git -C ../runtime write-tree)
+          echo "Testing $actual"
+          test "$actual" = e9977a7c82355e423cef630b9383b280e6312413
+          dotnet build -c Release --no-incremental --no-restore --nologo
+          dotnet bin/Release/net10.0/Probe.dll
+          DOTNET_EnableAVX2=0 dotnet bin/Release/net10.0/Probe.dll
+          DOTNET_EnableHWIntrinsic=0 dotnet bin/Release/net10.0/Probe.dll
